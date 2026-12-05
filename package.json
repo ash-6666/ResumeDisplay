@@ -1,0 +1,12 @@
+{
+  "name": "driver-report-app",
+  "version": "1.0.0",
+  "description": "Mobile-first standalone driver report web app for Hire Car, Personal KM only, and Personal KM Time.",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve .",
+    "check": "node --check app.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
