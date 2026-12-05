@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Driver Report</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <button type="button" id="backBtn" class="icon-btn hidden" aria-label="Go back">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <div class="header-titles">
+          <span class="eyebrow" id="headerEyebrow">Driver Portal</span>
+          <h1 id="headerTitle">Driver Report</h1>
+        </div>
+        <button type="button" id="historyBtn" class="pill-btn" aria-label="View saved reports">
+          Saved (0)
+        </button>
+      </div>
+
+      <!-- Dynamic Flow Progress Bar -->
+      <div id="progressBarWrap" class="progress-wrap hidden">
+        <div class="progress-meta">
+          <span id="progressModeLabel">Hire Car</span>
+          <span id="progressStepLabel">Step 1 of 4</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main">
+      <!-- SCREEN 1: Report Type Selection -->
+      <section id="viewSelect" class="screen active" aria-labelledby="screen1Title">
+        <div class="section-intro">
+          <h2 id="screen1Title">Select report type</h2>
+          <p class="subtitle">Choose how you are logging this trip.</p>
+        </div>
+
+        <div class="option-list" role="radiogroup" aria-label="Driver report type">
+          <!-- Card 1: Hire Car -->
+          <button
+            type="button"
+            class="option-card"
+            role="radio"
+            aria-checked="false"
+            data-type="hire_car"
+          >
+            <div class="option-icon icon-blue" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+                <circle cx="7" cy="17" r="2" />
+                <path d="M9 17h6" />
+                <circle cx="17" cy="17" r="2" />
+              </svg>
+            </div>
+            <div class="option-body">
+              <span class="option-title">Hire Car</span>
+              <span class="option-desc">4-step date &amp; time log: leave home, arrive, leave &amp; reach home</span>
+            </div>
+            <div class="option-radio" aria-hidden="true"></div>
+          </button>
+
+          <!-- Card 2: Personal KM only -->
+          <button
+            type="button"
+            class="option-card"
+            role="radio"
+            aria-checked="false"
+            data-type="personal_km"
+          >
+            <div class="option-icon icon-emerald" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="19" r="3" />
+                <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" />
+                <circle cx="18" cy="5" r="3" />
+              </svg>
+            </div>
+            <div class="option-body">
+              <span class="option-title">Personal KM only</span>
+              <span class="option-desc">Single screen for KM Start and KM End</span>
+            </div>
+            <div class="option-radio" aria-hidden="true"></div>
+          </button>
+
+          <!-- Card 3: Personal KM Time -->
+          <button
+            type="button"
+            class="option-card"
+            role="radio"
+            aria-checked="false"
+            data-type="personal_km_time"
+          >
+            <div class="option-icon icon-amber" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+            </div>
+            <div class="option-body">
+              <span class="option-title">Personal KM Time</span>
+              <span class="option-desc">4-step date &amp; time log with KM Start on step 1 &amp; KM End on step 4</span>
+            </div>
+            <div class="option-radio" aria-hidden="true"></div>
+          </button>
+        </div>
+
+        <p id="selectError" class="inline-error hidden" role="alert">
+          Please select a report type to continue.
+        </p>
+      </section>
+
+      <!-- FLOW A & C: 4-Step Sequential Date + Time (+ optional KM) Entry Screen -->
+      <section id="viewTimeStep" class="screen" aria-labelledby="stepPromptTitle">
+        <div class="step-badge-row">
+          <span class="step-pill" id="stepNumberPill">Entry 1 of 4</span>
+          <button type="button" id="changeTypeFromStepBtn" class="text-btn">Change type</button>
+        </div>
+
+        <div class="card hero-entry-card">
+          <h2 id="stepPromptTitle" class="entry-title">Time driver leaves home</h2>
+          <p id="stepPromptHint" class="subtitle">Enter the date and time you started from home.</p>
+
+          <div class="datetime-entry-block">
+            <div class="field big-input-field">
+              <label for="stepDateInput">Date <span class="req">*</span></label>
+              <input id="stepDateInput" type="date" required />
+            </div>
+
+            <div class="field big-input-field">
+              <label for="stepTimeInput">Time <span class="req">*</span></label>
+              <div class="time-input-row">
+                <input id="stepTimeInput" type="time" required />
+                <button type="button" id="useNowBtn" class="btn-now">Use Now</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Extra KM Start (Step 1 of Personal KM Time) or KM End (Step 4 of Personal KM Time) -->
+          <div id="stepKmGroup" class="field big-input-field hidden">
+            <label for="stepKmInput" id="stepKmLabel">KM Start <span class="req">*</span></label>
+            <input
+              id="stepKmInput"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              placeholder="e.g. 84520"
+            />
+            <p id="stepKmStartHint" class="field-hint hidden"></p>
+          </div>
+
+          <!-- Completed previous steps mini-recap -->
+          <div id="miniRecap" class="mini-recap hidden"></div>
+
+          <p id="timeStepError" class="inline-error hidden" role="alert"></p>
+        </div>
+      </section>
+
+      <!-- FLOW B: Personal KM Only (Single Screen) -->
+      <section id="viewPersonalKmOnly" class="screen" aria-labelledby="kmOnlyTitle">
+        <div class="step-badge-row">
+          <span class="step-pill">Personal KM only</span>
+          <button type="button" id="changeTypeFromKmBtn" class="text-btn">Change type</button>
+        </div>
+
+        <div class="section-intro">
+          <h2 id="kmOnlyTitle">Enter Odometer KM</h2>
+          <p class="subtitle">Enter your starting and ending kilometers below.</p>
+        </div>
+
+        <div class="card">
+          <div class="field big-input-field">
+            <label for="kmOnlyStart">KM Start <span class="req">*</span></label>
+            <input
+              id="kmOnlyStart"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              placeholder="e.g. 84520"
+            />
+          </div>
+
+          <div class="field big-input-field">
+            <label for="kmOnlyEnd">KM End <span class="req">*</span></label>
+            <input
+              id="kmOnlyEnd"
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="0.1"
+              placeholder="e.g. 84595"
+            />
+          </div>
+
+          <div class="metric-pill">
+            <span>Total Distance</span>
+            <strong id="kmOnlyTotal">0.0 km</strong>
+          </div>
+
+          <p id="kmOnlyError" class="inline-error hidden" role="alert"></p>
+        </div>
+      </section>
+
+      <!-- CONFIRMATION SCREEN (for Hire Car & Personal KM Time) -->
+      <section id="viewConfirm4Step" class="screen" aria-labelledby="confirmTitle">
+        <div class="section-intro row-between">
+          <div>
+            <h2 id="confirmTitle">Confirm Trip Entries</h2>
+            <p class="subtitle" id="confirmSubtitle">Review all 4 date &amp; time entries and drive durations.</p>
+          </div>
+          <span class="badge" id="confirmTypeBadge">Hire Car</span>
+        </div>
+
+        <!-- Drive Duration Summary Cards -->
+        <div class="duration-grid">
+          <div class="duration-card" id="drive1Card">
+            <span class="duration-label">Drive 1 (1 → 2)</span>
+            <strong class="duration-value" id="drive1Duration">0h 00m</strong>
+            <span class="duration-sub">Leaves home → Arrives location</span>
+          </div>
+          <div class="duration-card" id="drive2Card">
+            <span class="duration-label">Drive 2 (3 → 4)</span>
+            <strong class="duration-value" id="drive2Duration">0h 00m</strong>
+            <span class="duration-sub">Leaves location → Reaches home</span>
+          </div>
+        </div>
+
+        <!-- Distance Summary Card (shown only for Personal KM Time) -->
+        <div id="confirmKmSummary" class="card km-summary-card hidden">
+          <div class="km-summary-row">
+            <div>
+              <span class="duration-label">KM Start</span>
+              <strong id="confirmKmStartVal">—</strong>
+            </div>
+            <div>
+              <span class="duration-label">KM End</span>
+              <strong id="confirmKmEndVal">—</strong>
+            </div>
+            <div>
+              <span class="duration-label">Total KM</span>
+              <strong id="confirmKmTotalVal" class="text-primary">0.0 km</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- All 4 Entries (Read View OR Inline Edit View) -->
+        <div class="card">
+          <div class="card-header-row">
+            <h3 class="card-title">Recorded Entries</h3>
+            <span id="editModeTag" class="edit-tag hidden">Editing</span>
+          </div>
+
+          <!-- Read-only Summary List -->
+          <div id="confirmReadList" class="entry-summary-list">
+            <div class="review-row">
+              <span class="review-label">1. Leaves home</span>
+              <span class="review-value" id="sumTime1">—</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">2. Arrives at location</span>
+              <span class="review-value" id="sumTime2">—</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">3. Leaves location</span>
+              <span class="review-value" id="sumTime3">—</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">4. Reaches home</span>
+              <span class="review-value" id="sumTime4">—</span>
+            </div>
+          </div>
+
+          <!-- Editable Inputs (toggled by Edit button) -->
+          <div id="confirmEditList" class="confirm-edit-list hidden">
+            <div class="edit-entry-box">
+              <span class="edit-entry-title">1. Time driver leaves home</span>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="editDate1">Date</label>
+                  <input id="editDate1" type="date" />
+                </div>
+                <div class="field">
+                  <label for="editTime1">Time</label>
+                  <input id="editTime1" type="time" />
+                </div>
+              </div>
+            </div>
+
+            <div class="edit-entry-box">
+              <span class="edit-entry-title">2. Time driver arrives at location</span>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="editDate2">Date</label>
+                  <input id="editDate2" type="date" />
+                </div>
+                <div class="field">
+                  <label for="editTime2">Time</label>
+                  <input id="editTime2" type="time" />
+                </div>
+              </div>
+            </div>
+
+            <div class="edit-entry-box">
+              <span class="edit-entry-title">3. Time driver leaves location</span>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="editDate3">Date</label>
+                  <input id="editDate3" type="date" />
+                </div>
+                <div class="field">
+                  <label for="editTime3">Time</label>
+                  <input id="editTime3" type="time" />
+                </div>
+              </div>
+            </div>
+
+            <div class="edit-entry-box">
+              <span class="edit-entry-title">4. Time driver reaches home</span>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="editDate4">Date</label>
+                  <input id="editDate4" type="date" />
+                </div>
+                <div class="field">
+                  <label for="editTime4">Time</label>
+                  <input id="editTime4" type="time" />
+                </div>
+              </div>
+            </div>
+
+            <div id="editKmFields" class="field-grid hidden">
+              <div class="field">
+                <label for="editKmStart">KM Start</label>
+                <input id="editKmStart" type="number" inputmode="decimal" min="0" step="0.1" />
+              </div>
+              <div class="field">
+                <label for="editKmEnd">KM End</label>
+                <input id="editKmEnd" type="number" inputmode="decimal" min="0" step="0.1" />
+              </div>
+            </div>
+          </div>
+
+          <p id="confirmError" class="inline-error hidden" role="alert"></p>
+        </div>
+      </section>
+
+      <!-- SUBMITTED SUCCESS SCREEN -->
+      <section id="viewSuccess" class="screen" aria-labelledby="successTitle">
+        <div class="success-box">
+          <div class="success-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <h2 id="successTitle">Report Confirmed</h2>
+          <p class="subtitle">Reference <strong id="submittedRef">#DR-0000</strong> has been saved.</p>
+          <div id="submittedSummary" class="card review-card"></div>
+          <button type="button" id="newReportBtn" class="btn btn-primary btn-full">
+            Start New Report
+          </button>
+        </div>
+      </section>
+
+      <!-- SAVED HISTORY VIEW -->
+      <section id="viewHistory" class="screen" aria-labelledby="historyTitle">
+        <div class="section-intro row-between">
+          <div>
+            <h2 id="historyTitle">Saved Reports</h2>
+            <p class="subtitle">Stored locally on this device.</p>
+          </div>
+          <button type="button" id="exportCsvBtn" class="pill-btn">Export CSV</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Action Bar -->
+    <footer id="footerActions" class="app-footer">
+      <button type="button" id="secondaryBtn" class="btn btn-secondary hidden">Back</button>
+      <button type="button" id="primaryBtn" class="btn btn-primary" disabled>Continue</button>
+    </footer>
+  </div>
+
+  <!-- Over 12 Hours Warning Modal -->
+  <div id="longDurationModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+      </div>
+      <h2 id="modalTitle" class="modal-title">Duration Over 12 Hours</h2>
+      <p class="modal-desc">One or more durations are longer than 12 hours. Please verify your dates and times:</p>
+      <ul id="longDurationList" class="modal-warning-list"></ul>
+      <div class="modal-actions">
+        <button type="button" id="modalEditBtn" class="btn btn-secondary">Edit</button>
+        <button type="button" id="modalConfirmBtn" class="btn btn-primary">This is correct</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
